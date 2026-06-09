@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Sir🎉</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #080e1c;
+      --navy2: #0d1a33;
+      --navy3: #112244;
+      --gold: #FFD700;
+      --gold2: #FFA500;
+      --white: #ffffff;
+      --soft: #c8d8f0;
+      --accent: #4fc3f7;
+      --pink: #ff6eb4;
+      --green: #6BCB77;
+      --card: rgba(255,255,255,0.04);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--navy); font-family:'Nunito',sans-serif; color:var(--white); min-height:100vh; overflow-x:hidden; }
+
+    /* FIREWORKS CANVAS */
+    #fwCanvas { position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0; }
+
+    /* STARS */
+    .stars { position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1; }
+    .star { position:absolute;border-radius:50%;background:white;animation:twinkle var(--d,3s) ease-in-out infinite; }
+    @keyframes twinkle { 0%,100%{opacity:.15;transform:scale(1)} 50%{opacity:.9;transform:scale(1.5)} }
+
+    /* HERO */
+    .hero { position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:60px 20px 40px; }
+    .from-badge { background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.35);color:var(--gold);font-size:0.8rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;padding:7px 22px;border-radius:50px;margin-bottom:28px;animation:fadeUp 0.6s 0.1s both; }
+    .hb-text { font-family:'Fredoka One',cursive;font-size:clamp(1.4rem,5vw,2.8rem);color:var(--soft);margin-bottom:8px;animation:fadeUp 0.7s 0.2s both; }
+    .big-name { font-family:'Fredoka One',cursive;font-size:clamp(4rem,14vw,9rem);line-height:1;background:linear-gradient(135deg,var(--gold) 0%,#fff 50%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeUp 0.7s 0.25s both;filter:drop-shadow(0 0 40px rgba(255,215,0,0.3)); }
+    .tagline { color:rgba(255,255,255,0.5);font-size:clamp(0.85rem,2.2vw,1.1rem);margin-bottom:40px;animation:fadeUp 0.7s 0.35s both; }
+    .btn-row { display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-bottom:40px; }
+    .fw-btn { background:linear-gradient(135deg,#1a3a6e,#0d2040);border:1px solid rgba(255,215,0,0.5);color:var(--gold);padding:16px 44px;font-family:'Fredoka One',cursive;font-size:1.15rem;border-radius:50px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 8px 28px rgba(0,0,0,0.5);animation:fadeUp 0.7s 0.45s both; }
+    .fw-btn:hover { transform:translateY(-4px) scale(1.04);box-shadow:0 16px 48px rgba(255,215,0,0.25); }
+    .mem-btn { background:linear-gradient(135deg,var(--accent),#4fc3f7);border:1px solid rgba(79,195,247,0.5);color:var(--white);padding:16px 44px;font-family:'Fredoka One',cursive;font-size:1.15rem;border-radius:50px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 8px 28px rgba(0,0,0,0.5);animation:fadeUp 0.7s 0.5s both; }
+    .mem-btn:hover { transform:translateY(-4px) scale(1.04);box-shadow:0 16px 48px rgba(79,195,247,0.25); }
+
+    /* SPOTLIGHT: PHOTO + MESSAGE */
+    .spotlight { position:relative;z-index:2;max-width:780px;margin:0 auto 60px;padding:0 24px;display:flex;flex-direction:column;align-items:center;gap:28px; }
+
+    .photo-card { width:100%;background:var(--card);border:2px dashed rgba(255,215,0,0.3);border-radius:28px;padding:36px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;transition:border-color 0.3s; }
+    .photo-card:hover { border-color:rgba(255,215,0,0.6); }
+    .photo-circle { width:300px;height:400px;border-radius:15px;background:linear-gradient(135deg,var(--navy3),#1a3060);border:5px solid rgba(255,215,0,0.6);display:flex;align-items:center;justify-content:center;font-size:3.5rem;margin-bottom:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+    .photo-circle img { width:100%;height:100%;object-fit:cover;display:none; }
+    .photo-label { color:rgba(255,255,255,0.4);font-size:0.82rem;font-weight:700;letter-spacing:1px;text-align:center;margin-bottom:12px; }
+    
+    /* IMAGE GALLERY */
+    .gallery-container { position:relative;width:100%;max-width:500px;margin:0 auto 28px; }
+    .gallery-wrapper { position:relative;overflow:hidden;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+    .gallery-slide { width:100%;display:none;position:absolute;top:0;left:0;opacity:0;animation:slideOutLeft 0.6s ease-in-out forwards; }
+    .gallery-slide.active { position:relative;display:block;opacity:1;animation:slideInRight 0.6s ease-out forwards; }
+    .gallery-slide.prev-active { animation:slideOutRight 0.6s ease-in-out forwards; }
+    .gallery-slide img { width:100%;height:550px;object-fit:cover;display:block; }
+    @keyframes slideInRight { 0%{opacity:0;transform:translateX(100%) scale(0.95) rotateY(-15deg);} 100%{opacity:1;transform:translateX(0) scale(1) rotateY(0);} }
+    @keyframes slideOutLeft { 0%{opacity:1;transform:translateX(0) scale(1) rotateY(0);} 100%{opacity:0;transform:translateX(-100%) scale(0.95) rotateY(15deg);} }
+    @keyframes slideOutRight { 0%{opacity:1;transform:translateX(0) scale(1) rotateY(0);} 100%{opacity:0;transform:translateX(100%) scale(0.95) rotateY(-15deg);} }
+    .gallery-nav { display:flex;gap:8px;justify-content:center;margin-top:12px; }
+    .gallery-dot { width:12px;height:12px;border-radius:50%;background:rgba(255,215,0,0.4);border:2px solid rgba(255,215,0,0.6);cursor:pointer;transition:all 0.3s; }
+    .gallery-dot.active { background:var(--gold);box-shadow:0 0 12px rgba(255,215,0,0.6);animation:dotPulse 0.6s ease-out; }
+    .gallery-dot:hover { background:rgba(255,215,0,0.7); }
+    @keyframes dotPulse { 0%{transform:scale(0.8);} 50%{transform:scale(1.3);} 100%{transform:scale(1);} }
+    .gallery-arrow { position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,215,0,0.3);color:var(--gold);border:none;width:40px;height:40px;border-radius:50%;font-size:1.3rem;cursor:pointer;transition:all 0.3s;z-index:10; }
+    .gallery-arrow:hover { background:rgba(255,215,0,0.6);box-shadow:0 0 16px rgba(255,215,0,0.5);transform:translateY(-50%) scale(1.1); }
+    .gallery-arrow.prev { left:10px; }
+    .gallery-arrow.next { right:10px; }
+
+    .message-card { width:100%;background:linear-gradient(135deg,rgba(255,215,0,0.06),rgba(79,195,247,0.06));border:1px solid rgba(255,215,0,0.25);border-radius:28px;padding:36px 36px;display:flex;flex-direction:column;gap:18px; }
+    .msg-label { font-size:0.78rem;font-weight:800;letter-spacing:3px;color:var(--gold);text-transform:uppercase;text-align:center; }
+    .personal-message { width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,215,0,0.2);border-radius:18px;padding:22px 24px;color:rgba(255,255,255,0.92);font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:600;line-height:1.85;resize:none;height:auto;min-height:620px;outline:none;transition:border-color 0.3s; }
+    .personal-message:focus { border-color:rgba(255,215,0,0.5); }
+    .personal-message::placeholder { color:rgba(255,255,255,0.55); }
+    .save-btn { background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);border:none;padding:12px 28px;border-radius:50px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;align-self:center;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 6px 24px rgba(255,215,0,0.3); }
+    .save-btn:hover { transform:translateY(-3px);box-shadow:0 12px 32px rgba(255,215,0,0.5); }
+
+    /* CODE BLOCK */
+    .code-section { position:relative;z-index:2;max-width:700px;margin:0 auto 60px;padding:0 24px; }
+    .code-block { background:#07111f;border-radius:20px;border:1px solid rgba(255,255,255,0.07);overflow:hidden; }
+    .code-header { background:rgba(255,255,255,0.04);padding:12px 20px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,0.06); }
+    .dot { width:12px;height:12px;border-radius:50%; } .dot.r{background:#ff5f57;} .dot.y{background:#ffbd2e;} .dot.g{background:#28ca41;}
+    .code-filename { color:rgba(255,255,255,0.35);font-size:0.8rem;margin-left:8px; }
+    .code-body { padding:24px 28px;font-family:'Courier New',monospace;font-size:clamp(0.78rem,1.8vw,0.95rem);line-height:2; }
+    .ck{color:#c792ea;} .cs{color:#c3e88d;} .cn{color:#f78c6c;} .cb{color:#89ddff;} .cc{color:rgba(255,255,255,0.28);}
+
+    /* TRAITS */
+    .traits-section { position:relative;z-index:2;max-width:900px;margin:0 auto 60px;padding:0 24px; }
+    .section-title { font-family:'Fredoka One',cursive;font-size:clamp(1.4rem,4vw,2rem);text-align:center;margin-bottom:28px;color:var(--gold); }
+    .traits-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px; }
+    .trait-card { background:var(--card);border:1px solid rgba(255,215,0,0.1);border-radius:20px;padding:28px 20px;text-align:center;transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;position:relative;overflow:hidden; }
+    .trait-card::before { content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--gold),var(--accent));transform:scaleX(0);transition:transform 0.3s; }
+    .trait-card:hover { transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,0.5);border-color:rgba(255,215,0,0.3); }
+    .trait-card:hover::before { transform:scaleX(1); }
+    .trait-emoji { font-size:2.4rem;display:block;margin-bottom:12px; }
+    .trait-title { font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--gold);margin-bottom:8px; }
+    .trait-card p { color:rgba(255,255,255,0.55);font-size:0.88rem;line-height:1.5; }
+
+
+
+    /* WISH */
+    .wish-section { position:relative;z-index:2;max-width:600px;margin:0 auto 80px;padding:0 24px;text-align:center; }
+    .wish-box { background:linear-gradient(135deg,rgba(255,215,0,0.07),rgba(79,195,247,0.07));border:1px solid rgba(255,215,0,0.22);border-radius:28px;padding:48px 36px; }
+    .wish-emoji { font-size:3.5rem;display:block;margin-bottom:18px;animation:bounce 1.2s ease-in-out infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+    .wish-text { font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,3vw,1.6rem);line-height:1.5;color:white;margin-bottom:14px; }
+    .wish-from { color:var(--gold);font-weight:800;font-size:0.95rem; }
+
+    /* MUSIC FAB */
+    .music-fab { position:fixed;bottom:30px;right:30px;z-index:100;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);border:none;width:58px;height:58px;border-radius:50%;font-size:1.5rem;cursor:pointer;box-shadow:0 8px 24px rgba(255,215,0,0.5);transition:transform 0.2s;display:flex;align-items:center;justify-content:center; }
+    .music-fab:hover { transform:scale(1.12); }
+    .music-fab.playing { animation:pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 8px 24px rgba(255,215,0,0.5);} 50%{box-shadow:0 8px 48px rgba(255,215,0,1);} }
+
+    /* TOAST */
+    .toast { position:fixed;bottom:105px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(10,22,40,0.95);border:1px solid rgba(255,215,0,0.45);color:var(--gold);padding:12px 28px;border-radius:50px;font-weight:800;font-size:0.9rem;opacity:0;transition:all 0.4s;z-index:200;pointer-events:none;white-space:nowrap; }
+    .toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+
+    footer { position:relative;z-index:2;text-align:center;padding-bottom:40px;color:rgba(255,255,255,0.22);font-size:0.82rem; }
+    footer span { color:var(--pink); }
+
+    @keyframes fadeUp { 0%{opacity:0;transform:translateY(24px);} 100%{opacity:1;transform:translateY(0);} }
+  </style>
+</head>
+<body>
+
+<canvas id="fwCanvas"></canvas>
+<div class="stars" id="stars"></div>
+<div class="toast" id="toast"></div>
+<button class="music-fab" id="musicBtn" onclick="toggleMusic()" title="Toggle Birthday Song">🎵</button>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="from-badge">🎂 From Shrived, with love</div>
+  <div class="hb-text">Happy Birthday</div>
+  <div class="big-name">Sir</div>
+  <p class="tagline">Today the universe successfully deployed its greatest release </p>
+  <div class="btn-row">
+    <button class="fw-btn" onclick="burstFireworks()">🎆 Launch Fireworks!</button>
+  </div>
+</section>
+
+<!-- PHOTO + MESSAGE -->
+<div class="spotlight">
+  <!-- IMAGE GALLERY -->
+  <div class="gallery-container">
+    <div class="gallery-wrapper">
+      <div class="gallery-slide active">
+        <img src="img/Image1.jpg" alt="Photo 1">
+      </div>
+      <div class="gallery-slide">
+        <img src="img/Image2.jpg" alt="Photo 2">
+      </div>
+      <button class="gallery-arrow prev" onclick="prevGallery()">❮</button>
+      <button class="gallery-arrow next" onclick="nextGallery()">❯</button>
+    </div>
+    <div class="gallery-nav">
+      <div class="gallery-dot active" onclick="goToSlide(0)"></div>
+      <div class="gallery-dot" onclick="goToSlide(1)"></div>
+    </div>
+  </div>
+  <div class="message-card">
+    <div class="msg-label">Personal Message</div>
+    <textarea class="personal-message" id="msgArea" placeholder="आदरणीय सर,
+
+आपल्याला वाढदिवसाच्या हार्दिक शुभेच्छा!
+
+आज मला अशा व्यक्तीला शुभेच्छा देण्याचा सन्मान मिळत आहे, ज्यांनी आमच्या कुटुंबातीलच नव्हे तर माझ्या वडिलांच्या संपूर्ण मित्रपरिवाराला आणि माझ्यासाठी काकांसारख्या असलेल्या अनेक ज्येष्ठांना घडवले आहे. आपण माझ्या वडिलांचे Teacher होतात आणि आज मला देखील आपल्या ज्ञानाचा, अनुभवाचा आणि मार्गदर्शनाचा लाभ मिळत आहे, ही माझ्यासाठी अत्यंत अभिमानाची गोष्ट आहे.
+
+आपण केवळ एक उत्कृष्ट Teacher, Mentor आणि Guide नाही, तर आपण स्थापन केलेल्या Group चे प्रेरणास्थान आहात. आपल्या नेतृत्वामुळे आणि विचारांमुळे अनेक लोक एकत्र आले आणि आजही आपल्याकडून प्रेरणा घेत आहेत.
+
+आपले संस्कार, मूल्ये आणि मार्गदर्शन यांचा प्रभाव दोन पिढ्यांवर दिसून येतो. आपल्या विद्यार्थ्यांमध्ये माझे वडील आणि त्यांचे मित्र आजही आपल्याबद्दल अत्यंत आदराने बोलतात, हेच आपल्या व्यक्तिमत्त्वाचे खरे यश आहे.
+
+दुर्दैवाने, मला आपल्या वाढदिवसाच्या Celebration ला उपस्थित राहता आले नाही. त्याबद्दल खंत वाटते. मात्र, माझ्या मनातील आदर, कृतज्ञता आणि शुभेच्छा सदैव आपल्यासोबत आहेत.
+
+ईश्वर आपल्याला उत्तम आरोग्य, आनंद, शांती आणि दीर्घायुष्य देवो. आपण यापुढेही आपल्या ज्ञानाने आणि अनुभवाने अनेकांना प्रेरणा देत राहा, हीच प्रार्थना.
+
+पुन्हा एकदा वाढदिवसाच्या मनःपूर्वक शुभेच्छा!
+
+सस्नेह व सादर प्रणाम,
+
+Shrived
+"></textarea>
+  </div>
+</div>
+
+
+<!-- TRAITS -->
+<!-- <div class="traits-section">
+  <div class="section-title">⭐ Sir😁 — Official Spec Sheet</div>
+  <div class="traits-grid">
+    <div class="trait-card"><span class="trait-emoji">⚡</span><div class="trait-title">Runtime: 17years</div><p>Zero crashes, Unlimited energy for Fun,Foodie</p></div>
+    <div class="trait-card"><span class="trait-emoji">🧠</span><div class="trait-title">IQ: Lower than me</div><p>Time complexity O(genius). Solves problems before they even exist.</p></div>
+    <div class="trait-card"><span class="trait-emoji">💙</span><div class="trait-title">Heart: Navy Blue</div><p>Deep, calm, loyal — just like the ocean. The best kind of bhai.</p></div>
+    <div class="trait-card"><span class="trait-emoji">🌟</span><div class="trait-title">Vibe: Unmatchable</div><p>Just I can match the vide</p></div>
+  </div>
+</div> -->
+
+
+
+<!-- WISH -->
+<div class="wish-section">
+  <div class="wish-box">
+    <span class="wish-emoji">🎂</span>
+    <div class="wish-text">"May this Birthday brings happiness and Joy , Sir!"</div>
+    <div class="wish-from">— With all the love, Shrived💛</div>
+  </div>
+</div>
+
+<footer>Made with <span>♥</span> by Shrived Dhone 🎉</footer>
+
+<script>
+// ── STARS ───────────────────────────────────────────
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 150; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random()*3+1;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${Math.random()*3+2}s;animation-delay:${Math.random()*5}s;`;
+  starsEl.appendChild(s);
+}
+
+// ── DETECT MOBILE ─────────────────────────────────────
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+// ── FIREWORKS ───────────────────────────────────────
+const fwCanvas = document.getElementById('fwCanvas');
+const ctx = fwCanvas.getContext('2d');
+function resizeFW() { fwCanvas.width=window.innerWidth; fwCanvas.height=window.innerHeight; }
+resizeFW(); window.addEventListener('resize', resizeFW);
+
+let particles = [];
+let ambientParticles = [];
+let animationRunning = false;
+const fwColors = ['#FFD700','#FFA500','#FF6EB4','#4FC3F7','#c792ea','#c3e88d','#ffffff','#f78c6c','#89ddff'];
+const particleCount = isMobile ? 40 : 90;
+
+// ── AMBIENT PARTICLES (Gentle floating effect) ──────────
+function createAmbientParticle() {
+  ambientParticles.push({
+    x: Math.random() * fwCanvas.width,
+    y: Math.random() * fwCanvas.height,
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: (Math.random() - 0.5) * 0.8,
+    alpha: Math.random() * 0.4 + 0.1,
+    size: Math.random() * 1.5 + 0.5,
+    color: fwColors[Math.floor(Math.random() * fwColors.length)],
+    type: 'ambient'
+  });
+}
+
+function initAmbientParticles() {
+  const count = isMobile ? 20 : 40;
+  for (let i = 0; i < count; i++) createAmbientParticle();
+}
+
+// ── FIREWORKS (Optimized for mobile) ─────────────────
+function createFirework(x, y) {
+  const n = particleCount + Math.floor(Math.random() * 20);
+  const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI*2/n)*i + Math.random()*0.3;
+    const spd = Math.random()*7+1.5;
+    particles.push({ x, y, vx:Math.cos(angle)*spd, vy:Math.sin(angle)*spd, alpha:1, color, size:Math.random()*3+1, trail:[] });
+  }
+}
+
+function animateFW() {
+  ctx.fillStyle='rgba(8,14,28,0.18)';
+  ctx.fillRect(0,0,fwCanvas.width,fwCanvas.height);
+  
+  // Update & render ambient particles
+  ambientParticles = ambientParticles.filter(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.01;
+    p.vx *= 0.998;
+    
+    // Bounce off edges
+    if (p.x < 0 || p.x > fwCanvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > fwCanvas.height) p.vy *= -1;
+    
+    p.x = Math.max(0, Math.min(fwCanvas.width, p.x));
+    p.y = Math.max(0, Math.min(fwCanvas.height, p.y));
+    
+    return true;
+  });
+  
+  ambientParticles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  });
+  
+  // Update & render firework particles
+  particles = particles.filter(p=>p.alpha>0.02);
+  particles.forEach(p => {
+    p.trail.push({x:p.x,y:p.y,a:p.alpha});
+    if(p.trail.length>5) p.trail.shift();
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.vx*=0.99; p.alpha-=0.015;
+    p.trail.forEach((t,i)=>{
+      ctx.beginPath(); ctx.arc(t.x,t.y,p.size*(i/p.trail.length)*0.5,0,Math.PI*2);
+      ctx.fillStyle=p.color; ctx.globalAlpha=t.a*(i/p.trail.length)*0.35; ctx.fill();
+    });
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle=p.color; ctx.globalAlpha=p.alpha; ctx.fill();
+  });
+  
+  ctx.globalAlpha=1;
+  if(particles.length || ambientParticles.length) requestAnimationFrame(animateFW);
+  else { ctx.clearRect(0,0,fwCanvas.width,fwCanvas.height); animationRunning = false; }
+}
+
+let fwInterval=null;
+function burstFireworks(duration=5000) {
+  clearInterval(fwInterval);
+  if(!animationRunning) { animationRunning = true; animateFW(); }
+  const end=Date.now()+duration;
+  fwInterval=setInterval(()=>{
+    if(Date.now()>end){clearInterval(fwInterval);return;}
+    createFirework(Math.random()*fwCanvas.width*0.8+fwCanvas.width*0.1, Math.random()*fwCanvas.height*0.55+60);
+  }, isMobile ? 350 : 250);
+}
+
+// ── HAPPY BIRTHDAY TUNE ─────────────────────────────
+let audioCtx=null, musicPlaying=false, musicNodes=[];
+const HB=[
+  [261.6,200],[261.6,200],[293.7,400],[261.6,400],[349.2,400],[329.6,800],
+  [261.6,200],[261.6,200],[293.7,400],[261.6,400],[392.0,400],[349.2,800],
+  [261.6,200],[261.6,200],[523.3,400],[440.0,400],[349.2,400],[329.6,400],[293.7,800],
+  [466.2,200],[466.2,200],[440.0,400],[349.2,400],[392.0,400],[349.2,800]
+];
+
+function playBirthdayTune() {
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  let t=audioCtx.currentTime+0.05;
+  musicNodes=[];
+  HB.forEach(([freq,dur])=>{
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(freq,t);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(0.22,t+0.02);
+    gain.gain.linearRampToValueAtTime(0.18,t+dur/1000-0.04);
+    gain.gain.linearRampToValueAtTime(0,t+dur/1000);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur/1000);
+    musicNodes.push(osc);
+    t+=dur/1000;
+  });
+  musicPlaying=true;
+  const btn=document.getElementById('musicBtn');
+  btn.classList.add('playing'); btn.textContent='🎶';
+  const totalDur=HB.reduce((a,[,d])=>a+d,0);
+  setTimeout(()=>{ musicPlaying=false; btn.classList.remove('playing'); btn.textContent='🎵'; }, totalDur+400);
+}
+
+function stopMusic() {
+  musicNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  musicNodes=[]; musicPlaying=false;
+  const btn=document.getElementById('musicBtn');
+  btn.classList.remove('playing'); btn.textContent='🎵';
+}
+
+function toggleMusic() {
+  if(musicPlaying) stopMusic();
+  else playBirthdayTune();
+}
+
+// ── IMAGE GALLERY ────────────────────────────────────
+let currentSlide = 0;
+const totalSlides = 2;
+let galleryDirection = 'next';
+let autoplayInterval = null;
+const autoplayDelay = 4000; // 4 seconds
+
+function showSlide(n) {
+  const slides = document.querySelectorAll('.gallery-slide');
+  const dots = document.querySelectorAll('.gallery-dot');
+  
+  if (n >= totalSlides) currentSlide = 0;
+  if (n < 0) currentSlide = totalSlides - 1;
+  
+  // Remove all active and animation classes
+  slides.forEach(s => {
+    s.classList.remove('active', 'prev-active');
+  });
+  dots.forEach(d => d.classList.remove('active'));
+  
+  // Add active class to current slide
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+}
+
+function startAutoTransition() {
+  if (autoplayInterval) clearInterval(autoplayInterval);
+  autoplayInterval = setInterval(() => {
+    galleryDirection = 'next';
+    currentSlide++;
+    showSlide(currentSlide);
+  }, autoplayDelay);
+}
+
+function stopAutoTransition() {
+  if (autoplayInterval) clearInterval(autoplayInterval);
+}
+
+function nextGallery() {
+  galleryDirection = 'next';
+  currentSlide++;
+  showSlide(currentSlide);
+  stopAutoTransition();
+  startAutoTransition();
+}
+
+function prevGallery() {
+  galleryDirection = 'prev';
+  currentSlide--;
+  showSlide(currentSlide);
+  stopAutoTransition();
+  startAutoTransition();
+}
+
+function goToSlide(n) {
+  galleryDirection = n > currentSlide ? 'next' : 'prev';
+  currentSlide = n;
+  showSlide(currentSlide);
+  stopAutoTransition();
+  startAutoTransition();
+}
+
+// ── SAVE MESSAGE ─────────────────────────────────────
+function saveMessage() {
+  const msg=document.getElementById('msgArea').value.trim();
+  if(!msg){showToast('✏️ Write something first!');return;}
+  showToast('💛 Message saved! Sir will love this!');
+}
+
+// ── TOAST ─────────────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+
+
+// ── AUTO START ────────────────────────────────────────
+initAmbientParticles();
+animateFW();
+setTimeout(()=>burstFireworks(6000), 500);
+playBirthdayTune();
+startAutoTransition();
+</script>
+</body>
+</html>
